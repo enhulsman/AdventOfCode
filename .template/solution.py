@@ -11,6 +11,11 @@ def read_input():
 def solution():
     lines = read_input().splitlines()
 
+    some_list = []
+
+    for line in lines:
+        pass
+
     def part1():
         pass
 
