@@ -196,6 +196,11 @@ def create_problem_directory(year, day, problem_name, template_content, puzzle_i
     else:
         print(f"✅ Created empty input file: {input_file}")
 
+    # Empty file for the puzzle's example; run with `python3 solution.py test`
+    test_file = problem_dir / "test.txt"
+    test_file.write_text("")
+    print(f"✅ Created empty example file: {test_file}")
+
     print(f"\n🎄 Ready to solve! Open {problem_dir} and start coding!")
     return True
 

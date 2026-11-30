@@ -60,8 +60,12 @@ To enable automatic input fetching, ensure your Advent of Code session cookie is
 ### Workflow
 
 1. Create a new problem directory: `python3 new_problem.py 2024 3`
-2. Implement `part1()` and `part2()` in `solution.py`
-3. Run your solution: `python3 solution.py`
+2. Paste the puzzle's example into `test.txt` (created empty, gitignored like `input.txt`)
+3. Implement `part1()` and `part2()` in `solution.py`
+4. Check against the example: `python3 solution.py test`
+5. Run on your input: `python3 solution.py` (works from any directory, it reads the files next to it)
+
+Tests for the scaffolding: `python3 -m unittest discover tests`
 
 That's it! No need to manually copy puzzle inputs.
 
