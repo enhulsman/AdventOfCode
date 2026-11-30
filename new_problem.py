@@ -13,6 +13,7 @@ Examples:
 import os
 import re
 import sys
+from html import unescape
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
@@ -103,46 +104,79 @@ def fetch_puzzle_input(year, day, session_cookie):
         print(f"⚠️  Error fetching puzzle input: {e}")
         return None
 
-def fetch_problem_name(year, day):
+def parse_problem_name(html):
     """
-    Fetch the problem name from the Advent of Code website.
+    Parse the problem name from a puzzle page.
 
-    Args:
-        year: The year (e.g., 2024)
-        day: The day number (e.g., 1-25)
+    The title looks like: <h2>--- Day X: Problem Name ---</h2>
 
     Returns:
-        The problem name with spaces removed (e.g., "RedNosedReports")
-        or None if the fetch fails
+        The name with spaces and punctuation removed (e.g., "RedNosedReports"),
+        or None if there is no title.
+    """
+    match = re.search(r'<h2>---\s*Day\s*\d+:\s*(.+?)\s*---</h2>', html)
+    if not match:
+        print("⚠️  Could not parse problem name from the page")
+        return None
+
+    problem_title = match.group(1).strip()
+    problem_name = re.sub(r'[^a-zA-Z0-9]', '', ''.join(problem_title.split()))
+    print(f"✅ Found problem: {problem_title}")
+    return problem_name
+
+
+def extract_example(html):
+    """
+    Best guess at the puzzle's example input.
+
+    Takes the first <pre><code> block after a paragraph mentioning "example",
+    or the first block on the page if none does. Only part 1 is on the page
+    (it is fetched without logging in), and some days have several examples,
+    so the result is a guess to check against the puzzle text.
+
+    Returns:
+        The example text, or None if the page has no code block.
+    """
+    blocks = list(re.finditer(r'<pre><code>(.*?)</code></pre>', html, re.DOTALL))
+    if not blocks:
+        return None
+
+    chosen = blocks[0]
+    for block in blocks:
+        before = html[:block.start()]
+        last_paragraph = before[before.rfind('<p>'):]
+        if re.search(r'example', last_paragraph, re.IGNORECASE):
+            chosen = block
+            break
+
+    text = re.sub(r'<[^>]+>', '', chosen.group(1))
+    return unescape(text)
+
+
+def fetch_problem_name(year, day):
+    """Fetch the puzzle page and return its problem name (or None)."""
+    html = fetch_problem_page(year, day)
+    return parse_problem_name(html) if html else None
+
+
+def fetch_problem_page(year, day):
+    """
+    Fetch the public puzzle page (no session cookie needed).
+
+    Returns:
+        The page HTML, or None if the fetch fails.
     """
     url = f"https://adventofcode.com/{year}/day/{day}"
 
     try:
-        print(f"🌐 Fetching problem name from {url}...")
+        print(f"🌐 Fetching puzzle page from {url}...")
 
         req = Request(url, headers={'User-Agent': USER_AGENT})
 
         # Certificates are verified. If this fails with CERTIFICATE_VERIFY_FAILED
         # (python.org Python on macOS), run "Install Certificates.command" once.
         response = urlopen(req, timeout=10)
-        html = response.read().decode('utf-8')
-
-        # Parse the title from the HTML
-        # The format is typically: <h2>--- Day X: Problem Name ---</h2>
-        match = re.search(r'<h2>---\s*Day\s*\d+:\s*(.+?)\s*---</h2>', html)
-
-        if match:
-            problem_title = match.group(1).strip()
-            # Remove spaces and special characters to create the directory name
-            problem_name = ''.join(problem_title.split())
-            # Remove any remaining special characters except alphanumeric
-            problem_name = re.sub(r'[^a-zA-Z0-9]', '', problem_name)
-
-            print(f"✅ Found problem: {problem_title}")
-            return problem_name
-        else:
-            print("⚠️  Could not parse problem name from the page")
-            return None
+        return response.read().decode('utf-8')
 
     except HTTPError as e:
         if e.code == 404:
@@ -154,10 +188,10 @@ def fetch_problem_name(year, day):
         print(f"❌ Network error: {e.reason}")
         return None
     except Exception as e:
-        print(f"❌ Error fetching problem name: {e}")
+        print(f"❌ Error fetching puzzle page: {e}")
         return None
 
-def create_problem_directory(year, day, problem_name, template_content, puzzle_input):
+def create_problem_directory(year, day, problem_name, template_content, puzzle_input, example=None):
     """
     Create a new Advent of Code problem directory with solution and input files.
 
@@ -167,6 +201,7 @@ def create_problem_directory(year, day, problem_name, template_content, puzzle_i
         problem_name: The name of the problem (e.g., TobogganTrajectory)
         template_content: The content of the solution template
         puzzle_input: The puzzle input content (or None for empty file)
+        example: The example input for test.txt (or None for empty file)
     """
     # Get the script's directory (repository root)
     repo_root = Path(__file__).parent
@@ -196,10 +231,13 @@ def create_problem_directory(year, day, problem_name, template_content, puzzle_i
     else:
         print(f"✅ Created empty input file: {input_file}")
 
-    # Empty file for the puzzle's example; run with `python3 solution.py test`
+    # The puzzle's example; run with `python3 solution.py test`
     test_file = problem_dir / "test.txt"
-    test_file.write_text("")
-    print(f"✅ Created empty example file: {test_file}")
+    test_file.write_text(example if example else "")
+    if example:
+        print(f"✅ Created example file (best guess, check it against the puzzle): {test_file}")
+    else:
+        print(f"✅ Created empty example file: {test_file}")
 
     print(f"\n🎄 Ready to solve! Open {problem_dir} and start coding!")
     return True
@@ -238,9 +276,13 @@ def main():
     # Load session cookie for fetching input
     session_cookie = load_session_cookie()
 
-    # Fetch problem name if not provided
+    # One page fetch serves both the problem name and the example
+    page = fetch_problem_page(year, day)
+    example = extract_example(page) if page else None
+
+    # Parse problem name if not provided
     if not problem_name:
-        problem_name = fetch_problem_name(year, day)
+        problem_name = parse_problem_name(page) if page else None
         if not problem_name:
             print("\n❌ Failed to fetch problem name automatically.")
             print("Please provide the problem name manually:")
@@ -255,7 +297,7 @@ def main():
     puzzle_input = fetch_puzzle_input(year, day, session_cookie)
 
     # Create the problem directory
-    success = create_problem_directory(year, day, problem_name, template_content, puzzle_input)
+    success = create_problem_directory(year, day, problem_name, template_content, puzzle_input, example)
 
     if success:
         sys.exit(0)
