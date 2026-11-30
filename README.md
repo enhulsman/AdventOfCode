@@ -65,11 +65,13 @@ source ~/Coding/AdventOfCode/aoc_new.sh
 
 ### Workflow
 
-1. Create a new problem directory: `aoc 2024 3` (or `python3 new_problem.py 2024 3`, which does not `cd`)
+1. Create a new problem directory: `aoc 3` for day 3 of the current year, or `aoc 2024 3` (or `python3 new_problem.py 2024 3`, which does not `cd`)
 2. Check `test.txt` against the puzzle: it is prefilled with a best guess at the part 1 example (gitignored like `input.txt`); replace it if the guess is wrong or part 2 has its own example
 3. Implement `part1()` and `part2()` in `solution.py`
-4. Check against the example: `python3 solution.py test`
-5. Run on your input: `python3 solution.py` (works from any directory, it reads the files next to it)
+4. Check against the example: `aoc test` (or `aoc t`)
+5. Run on your input: `aoc run` (or `aoc r`)
+
+`aoc test` and `aoc run` work from the day folder or any folder inside it, and run `solution.py` from inside the day folder. Without the `aoc` command: `python3 solution.py test` and `python3 solution.py`.
 
 Tests for the scaffolding: `python3 -m unittest discover tests`
 
