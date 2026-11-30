@@ -13,6 +13,7 @@ AdventOfCode/
 │   ├── 1-SecretEntrance/
 │   ├── 2-GiftShop/
 │   └── ...
+├── 2026/           # Advent of Code 2026 solutions
 └── 20XX/           # Future years...
 ```
 
@@ -66,5 +67,6 @@ That's it! No need to manually copy puzzle inputs.
 
 ## Years
 
-- [2024](./2024/) - Previous year
-- [2025](./2025/) - Current year
+- [2024](./2024/)
+- [2025](./2025/) - Previous year
+- [2026](./2026/) - Current year
