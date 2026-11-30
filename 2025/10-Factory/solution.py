@@ -1,4 +1,4 @@
-from z3 import *
+from z3 import Optimize, Int, Sum, sat
 
 def solution():
     file = open("input.txt", "r")

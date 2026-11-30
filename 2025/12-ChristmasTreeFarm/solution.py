@@ -50,10 +50,6 @@ def solution():
             else:                   b += 1
         return (w, b)
 
-    def count_wb_grid(x: int, y: int):
-        size = x * y
-        return (size - size // 2, size // 2)
-
     def parity_signature(t: tuple[int, int]):
         return t[0] - t[1]
 

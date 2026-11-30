@@ -1,5 +1,23 @@
+from enum import Enum
+class Direction(Enum):
+    UP = (0, -1)
+    RIGHT = (1, 0)
+    DOWN = (0, 1)
+    LEFT = (-1, 0)
+
+    def rotate(self):
+        match self:
+            case Direction.UP:
+                return Direction.RIGHT
+            case Direction.RIGHT:
+                return Direction.DOWN
+            case Direction.DOWN:
+                return Direction.LEFT
+            case Direction.LEFT:
+                return Direction.UP
+
 def solution():
-    file = open("/Users/ix45uu/Developer/AdventOfCode/2024/6-GuardGallivant/input.txt", "r")
+    file = open("/Users/ix45uu/Developer/AdventOfCode/2024/6-GuardGallivant/input copy.txt", "r")
     line = file.readline().strip()
 
     path_map: list[list[str]] = []
@@ -7,25 +25,6 @@ def solution():
     while line:
         path_map.append([x for x in line])
         line = file.readline().strip()
-
-    from enum import Enum
-    class Direction(Enum):
-        UP = (0, -1)
-        RIGHT = (1, 0)
-        DOWN = (0, 1)
-        LEFT = (-1, 0)
-
-        def rotate(self):
-            match self:
-                case Direction.UP:
-                    return Direction.RIGHT
-                case Direction.RIGHT:
-                    return Direction.DOWN
-                case Direction.DOWN:
-                    return Direction.LEFT
-                case Direction.LEFT:
-                    return Direction.UP
-
     
     def add_dir(pos: tuple[int, int], dir: Direction) -> tuple[int, int]:
         return (pos[0] + dir.value[0], pos[1] + dir.value[1])
@@ -35,6 +34,7 @@ def solution():
 
     def part1(part2: bool = False):
         points_crossed = 1
+        points_crossed_list: list[tuple[int, int, Direction]] = []
         cross_points = 0
         curr_dir = Direction.UP
         guard_x, guard_y = (-1, -1)
@@ -46,14 +46,16 @@ def solution():
         while not is_outside_map(guard_x, guard_y):
             new_x, new_y = add_dir((guard_x,guard_y), curr_dir)
             
-            if path_map[guard_y][guard_x] == 'X':
+            if points_crossed_list.count((guard_x, guard_y, curr_dir.rotate())):
                 cross_points += 1
-            else:
-                print(guard_x, guard_y, path_map[guard_y][guard_x], path_map[new_y][new_x])
+            # else:
+            #     print(guard_x, guard_y, path_map[guard_y][guard_x], path_map[new_y][new_x])
             
             if path_map[guard_y][guard_x] == '.':
                 path_map[guard_y][guard_x] = 'X'
                 points_crossed += 1
+            
+            points_crossed_list.append((guard_x, guard_y, curr_dir))
             
             while path_map[new_y][new_x] == '#':
                 curr_dir = curr_dir.rotate()
