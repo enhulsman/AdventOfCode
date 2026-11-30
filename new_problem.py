@@ -12,11 +12,13 @@ Examples:
 
 import os
 import re
-import ssl
 import sys
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
+
+# AoC asks automated tools to identify themselves in the User-Agent.
+USER_AGENT = "github.com/enhulsman/AdventOfCode new_problem.py"
 
 def load_template():
     """
@@ -76,16 +78,11 @@ def fetch_puzzle_input(year, day, session_cookie):
 
         # Create a request with the session cookie
         req = Request(url, headers={
-            'User-Agent': 'Mozilla/5.0',
+            'User-Agent': USER_AGENT,
             'Cookie': f'session={session_cookie}'
         })
 
-        # Create SSL context that doesn't verify certificates
-        context = ssl.create_default_context()
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-
-        response = urlopen(req, timeout=10, context=context)
+        response = urlopen(req, timeout=10)
         puzzle_input = response.read().decode('utf-8')
 
         print(f"✅ Successfully fetched puzzle input ({len(puzzle_input)} characters)")
@@ -123,16 +120,11 @@ def fetch_problem_name(year, day):
     try:
         print(f"🌐 Fetching problem name from {url}...")
 
-        # Create a request with a user agent to avoid being blocked
-        req = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        req = Request(url, headers={'User-Agent': USER_AGENT})
 
-        # Create SSL context that doesn't verify certificates
-        # This handles environments where Python doesn't have access to system certs
-        context = ssl.create_default_context()
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-
-        response = urlopen(req, timeout=10, context=context)
+        # Certificates are verified. If this fails with CERTIFICATE_VERIFY_FAILED
+        # (python.org Python on macOS), run "Install Certificates.command" once.
+        response = urlopen(req, timeout=10)
         html = response.read().decode('utf-8')
 
         # Parse the title from the HTML
