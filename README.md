@@ -57,9 +57,15 @@ This will automatically:
 
 To enable automatic input fetching, ensure your Advent of Code session cookie is stored in `.env/session_cookie`.
 
+For the `aoc` shell command (bash or zsh), add to your shell rc file:
+
+```bash
+source ~/Coding/AdventOfCode/aoc_new.sh
+```
+
 ### Workflow
 
-1. Create a new problem directory: `python3 new_problem.py 2024 3`
+1. Create a new problem directory: `aoc 2024 3` (or `python3 new_problem.py 2024 3`, which does not `cd`)
 2. Paste the puzzle's example into `test.txt` (created empty, gitignored like `input.txt`)
 3. Implement `part1()` and `part2()` in `solution.py`
 4. Check against the example: `python3 solution.py test`

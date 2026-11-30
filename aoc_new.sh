@@ -2,8 +2,14 @@
 # Advent of Code - New Problem Setup Script
 # Usage: aoc [year] [day] [problem_name]
 
-# Determine AoC root from script location when sourced
-_AOC_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Determine AoC root from script location when sourced (bash or zsh)
+if [ -n "${ZSH_VERSION:-}" ]; then
+    eval '_AOC_SRC="${(%):-%x}"'
+else
+    _AOC_SRC="${BASH_SOURCE[0]}"
+fi
+_AOC_ROOT="$(cd "$(dirname "$_AOC_SRC")" && pwd)"
+unset _AOC_SRC
 
 aoc() {
     local aoc_root="$_AOC_ROOT"
