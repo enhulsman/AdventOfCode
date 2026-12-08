@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+import math
 
 
 def read_input():
@@ -30,9 +31,7 @@ def solution():
         if n <= len(seed):
             return seed[n-1]
         n -= len(seed)
-        row = 1
-        while ((row * (row+1)) // 2) < n:
-            row += 1
+        row = round(math.sqrt(n * 2))
         row_max = (row * (row+1)) // 2
         return find_password_letter(row + (row_max - n))
 
